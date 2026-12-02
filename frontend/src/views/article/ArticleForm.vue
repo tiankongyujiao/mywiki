@@ -2,9 +2,9 @@
 import { ref, reactive, computed, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
-import { MdEditor, type ToolbarNames } from 'md-editor-v3'
+import { MdEditor, type ToolbarNames, type UploadImgCallBack } from 'md-editor-v3'
 import 'md-editor-v3/lib/style.css'
-import { articleApi, categoryApi, tagApi, type ArticlePayload, type Category, type Tag } from '../../api'
+import { articleApi, categoryApi, fileApi, tagApi, type ArticlePayload, type Category, type Tag } from '../../api'
 import { articlePager } from './pager'
 
 const route = useRoute()
@@ -27,9 +27,8 @@ const rules: FormRules = {
 
 const MAX_CONTENT = 100000
 
-// 依赖 CDN 或本功能未支持的能力，全部隐藏
+// 依赖 CDN 或本功能未支持的能力，全部隐藏；图片按钮现在用于上传
 const excludedToolbars: ToolbarNames[] = [
-  'image',
   'mermaid',
   'katex',
   'prettier',
@@ -38,6 +37,41 @@ const excludedToolbars: ToolbarNames[] = [
   'fullscreen',
   'htmlPreview',
 ]
+
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024
+const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/gif', 'image/webp']
+
+const isAllowedImage = (file: File) => {
+  if (IMAGE_TYPES.includes(file.type)) return true
+  // 个别系统粘贴/拖拽的图片 type 为空，退回到扩展名判断
+  return !file.type && /\.(png|jpe?g|gif|webp)$/i.test(file.name)
+}
+
+const imageAlt = (name: string) => name.replace(/[\[\]]/g, '').trim() || '图片'
+
+// 多张图顺序上传，单张失败不阻塞其它；成功的一张直接插回编辑器
+const onUploadImg = async (files: File[], callback: UploadImgCallBack) => {
+  const urls: Array<{ url: string; alt: string; title: string }> = []
+
+  for (const file of files) {
+    if (!isAllowedImage(file)) {
+      ElMessage.error(`${file.name}：仅支持 png/jpg/gif/webp 图片`)
+      continue
+    }
+    if (file.size > MAX_IMAGE_SIZE) {
+      ElMessage.error(`${file.name}：图片不能超过 5MB`)
+      continue
+    }
+    try {
+      const data = await fileApi.upload(file)
+      urls.push({ url: data.url, alt: imageAlt(file.name), title: '' })
+    } catch {
+      // request 拦截器已经提示具体错误，这里跳过让其它图片继续
+    }
+  }
+
+  callback(urls)
+}
 
 // 自定义编辑器不会触发 el-form-item 的 blur 校验，内容变化时主动校验
 watch(
@@ -169,6 +203,7 @@ onMounted(() => {
             placeholder="请输入内容"
             :no-prettier="true"
             :toolbars-exclude="excludedToolbars"
+            :on-upload-img="onUploadImg"
           />
         </div>
       </el-form-item>

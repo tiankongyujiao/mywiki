@@ -5,6 +5,7 @@ import com.mywiki.backend.common.Result;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -48,6 +49,16 @@ public class GlobalExceptionHandler {
         return Result.error(
                 10002,
                 message
+        );
+    }
+
+    // Spring multipart 在进入 Controller 前就会拦下超过 max-file-size 的请求
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public Result<?> handleMaxUploadSize(MaxUploadSizeExceededException e, HttpServletResponse response){
+        response.setStatus(ErrorCode.FILE_TOO_LARGE.getHttpStatus());
+        return Result.error(
+                ErrorCode.FILE_TOO_LARGE.getCode(),
+                ErrorCode.FILE_TOO_LARGE.getMessage()
         );
     }
 }

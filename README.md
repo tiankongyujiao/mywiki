@@ -37,6 +37,7 @@ graph LR
 - **草稿 / 发布**：两态模型；草稿仅作者本人可见（列表、详情、评论均按“不存在”处理）；编辑已发布文章保持发布
 - **分类 / 标签**：管理页（仅 ADMIN）；重名拒绝；被文章占用时不可删除
 - **评论**：发表 / 删除（评论作者或文章作者可删）；分页（默认每页 10 条，时间倒序）；批量回填用户名（避免 N+1）
+- **图片上传**：编辑器工具栏或粘贴上传；登录后可传；png/jpg/gif/webp ≤5MB；落盘到 named volume，公开 UUID 链接
 
 ## 目录结构
 
@@ -134,10 +135,12 @@ cd mywiki && docker compose up -d --build
 - 公网仅暴露 80（nginx 入口）；后端 8080 与 MySQL 3306 只在 Docker 内网可达（最小暴露面）
 - 前端产物在镜像构建期由 Node 容器生成，最终镜像只含 nginx + 静态文件
 - 首次启动由 `backend/sql/schema.sql` 自动建表（MySQL 容器 `/docker-entrypoint-initdb.d` 机制）
+- 图片落盘目录由 named volume `uploads` 挂到后端 `/app/uploads`，重建容器不丢；nginx 允许 10MB 请求体（单图上限 5MB）
 
 ## 约定
 
 - 后端路径无 `/api` 前缀（curl 直连后端时注意）
 - 错误码：`@Valid` 校验失败 → 400 + code 10002；业务错误按 `ErrorCode` 自带状态码；登录失败 400（10004）、未登录 401（10006）、无权限 403、不存在 404
+- 图片上传错误码：类型不支持 10018、超出 5MB 10019、空文件 10020（均 HTTP 400）
 - 文章状态两态 `DRAFT` / `PUBLISHED`；草稿对非作者按 404 处理（详情与评论一致）
 - commit message 中文，前缀式：【add】【fix】【test】

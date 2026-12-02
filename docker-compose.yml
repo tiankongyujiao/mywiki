@@ -37,8 +37,12 @@ services:
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/mywiki?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: mywiki_prod_2026
+      UPLOAD_DIR: /app/uploads
       TZ: Asia/Shanghai
     # 不映射 8080：由 nginx 内网反代
+    volumes:
+      # 图片落盘目录，重建容器不丢
+      - uploads:/app/uploads
 
   frontend:
     build:
@@ -53,3 +57,4 @@ services:
 
 volumes:
   mysql-data:
+  uploads:

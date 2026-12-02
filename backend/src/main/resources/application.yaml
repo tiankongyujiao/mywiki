@@ -2,11 +2,20 @@ spring:
   application:
     name: backend
 
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 10MB
+
   datasource:
     url: jdbc:mysql://localhost:3306/mywiki?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
     username: root
     password: 123456
     driver-class-name: com.mysql.cj.jdbc.Driver
+
+app:
+  # 图片落盘目录：本地默认 backend/uploads，线上由 compose 设为 /app/uploads
+  upload-dir: ${UPLOAD_DIR:uploads}
 
 mybatis-plus:
   configuration:

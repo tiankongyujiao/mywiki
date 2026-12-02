@@ -19,7 +19,10 @@ public enum ErrorCode {
     TAG_ADMIN_ONLY(10014, "只有管理员才能管理标签", 403),
     TAG_NOT_FOUND(10015, "标签不存在", 404),
     TAG_IN_USE(10016, "该标签下还有文章，无法删除", 400),
-    NEED_LOGIN(10017, "请先登录", 401);
+    NEED_LOGIN(10017, "请先登录", 401),
+    FILE_TYPE_INVALID(10018, "仅支持 png/jpg/gif/webp 图片", 400),
+    FILE_TOO_LARGE(10019, "图片不能超过 5MB", 400),
+    FILE_EMPTY(10020, "上传文件不能为空", 400);
 
 
 
