@@ -67,6 +67,13 @@ jobs:
         run: pnpm exec playwright install-deps chromium
         working-directory: frontend
 
+      # Playwright 的后端 webServer 有启动超时窗口。先把 Maven 依赖拉齐、主代码编译好，
+      # 避免首次冷缓存下载占满窗口，出现 "Timed out waiting ... from config.webServer"
+      - name: 预热后端（依赖 + 编译）
+        run: ./mvnw -q -DskipTests compile
+        working-directory: backend
+        timeout-minutes: 10
+
       - name: 跑 e2e（CI 上用无头模式）
         run: pnpm exec playwright test
         working-directory: frontend

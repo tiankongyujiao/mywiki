@@ -16,7 +16,8 @@ export default defineConfig({
       command:
         'cd ../backend && ./sql/reset-test-db.sh && SPRING_PROFILES_ACTIVE=test ./mvnw spring-boot:run',
       url: 'http://localhost:8080',
-      timeout: 300_000,
+      // 冷缓存时 Maven 编译 + Spring Boot 启动可能超过 5 分钟，留足余量
+      timeout: 600_000,
       reuseExistingServer: false,
       stdout: 'ignore',
     },
