@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted } from 'vue'
+import { ref, reactive, computed, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
+import { MdEditor, type ToolbarNames } from 'md-editor-v3'
+import 'md-editor-v3/lib/style.css'
 import { articleApi, categoryApi, tagApi, type ArticlePayload, type Category, type Tag } from '../../api'
 import { articlePager } from './pager'
 
@@ -23,6 +25,28 @@ const rules: FormRules = {
   content: [{ required: true, message: '请输入内容', trigger: 'blur' }],
 }
 
+const MAX_CONTENT = 100000
+
+// 依赖 CDN 或本功能未支持的能力，全部隐藏
+const excludedToolbars: ToolbarNames[] = [
+  'image',
+  'mermaid',
+  'katex',
+  'prettier',
+  'save',
+  'pageFullscreen',
+  'fullscreen',
+  'htmlPreview',
+]
+
+// 自定义编辑器不会触发 el-form-item 的 blur 校验，内容变化时主动校验
+watch(
+  () => form.content,
+  () => {
+    formRef.value?.validateField('content').catch(() => {})
+  },
+)
+
 const fetchCategories = async () => {
   categories.value = await categoryApi.list()
 }
@@ -34,7 +58,7 @@ const fetchTags = async () => {
 const fetchDetail = async () => {
   const data = await articleApi.getById(route.params.id as string)
   form.title = data.title
-  form.content = data.content
+  form.content = data.content ?? ''
   form.categoryId = data.categoryId ?? null
   form.tags = data.tags ?? []
   originalStatus.value = data.status ?? null
@@ -44,6 +68,10 @@ const backToList = () => router.push('/articles')
 
 const onSubmit = async (status: 'DRAFT' | 'PUBLISHED') => {
   if (!formRef.value) return
+  if ((form.content ?? '').length > MAX_CONTENT) {
+    ElMessage.warning(`内容不能超过 ${MAX_CONTENT} 个字符`)
+    return
+  }
   await formRef.value.validate()
   loading.value = true
   try {
@@ -88,7 +116,7 @@ onMounted(() => {
       :model="form"
       :rules="rules"
       label-width="80px"
-      style="max-width: 800px"
+      style="max-width: 1200px"
     >
       <el-form-item label="标题" prop="title">
         <el-input
@@ -133,12 +161,16 @@ onMounted(() => {
         </el-select>
       </el-form-item>
       <el-form-item label="内容" prop="content">
-        <el-input
-          v-model="form.content"
-          type="textarea"
-          :rows="12"
-          placeholder="请输入内容"
-        />
+        <!-- 源码编辑 + 分栏实时预览；预览与详情页共用 main.ts 的全局 Markdown 配置 -->
+        <div class="article-editor">
+          <MdEditor
+            v-model="form.content"
+            :style="{ height: '560px', width: '100%' }"
+            placeholder="请输入内容"
+            :no-prettier="true"
+            :toolbars-exclude="excludedToolbars"
+          />
+        </div>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" :loading="loading" @click="onSubmit('PUBLISHED')">
@@ -156,3 +188,9 @@ onMounted(() => {
     </el-form>
   </el-card>
 </template>
+
+<style scoped>
+.article-editor {
+  width: 100%;
+}
+</style>

@@ -1,12 +1,12 @@
 import { test, expect } from './fixtures'
-import { loginViaUI } from './helpers'
+import { loginViaUI, fillMarkdown } from './helpers'
 
 test('新增页存草稿，主列表不可见，我的文章里带草稿标记', async ({ page }) => {
     await loginViaUI(page)
     await page.goto('/articles/create')
 
     await page.getByPlaceholder('请输入标题').fill('e2e存的新草稿')
-    await page.getByPlaceholder('请输入内容').fill('草稿内容')
+    await fillMarkdown(page, '草稿内容')
     await page.getByRole('button', { name: '保存草稿' }).click()
 
     await expect(page).toHaveURL(/\/articles$/)

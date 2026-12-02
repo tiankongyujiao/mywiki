@@ -1,5 +1,5 @@
 import { test, expect } from './fixtures'
-import { loginViaUI } from './helpers'
+import { loginViaUI, fillMarkdown } from './helpers'
 
 test('登录后新增文章，列表出现新文章', async ({ page }) => {
   await loginViaUI(page)
@@ -14,7 +14,7 @@ test('登录后新增文章，列表出现新文章', async ({ page }) => {
   await page
     .locator('.el-select-dropdown__item', { hasText: '测试分类A' })
     .click()
-  await page.getByPlaceholder('请输入内容').fill('由 e2e 测试创建的内容')
+  await fillMarkdown(page, '由 e2e 测试创建的内容')
 
   await page.getByRole('button', { name: '发布' }).click()
 

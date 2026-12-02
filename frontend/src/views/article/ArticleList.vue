@@ -4,6 +4,8 @@ import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus, Search, View, Edit, Delete } from '@element-plus/icons-vue'
 import { articleApi, categoryApi, tagApi, type Article, type Category, type Tag } from '../../api'
+// 列表只展示去标记摘要，原始 Markdown 由详情页渲染
+import { toPlainExcerpt } from '../../utils/markdown'
 import { articlePager } from './pager'
 
 const router = useRouter()
@@ -150,7 +152,9 @@ onMounted(() => {
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column prop="content" label="内容" min-width="260" show-overflow-tooltip />
+      <el-table-column label="内容" min-width="260" show-overflow-tooltip>
+        <template #default="{ row }">{{ toPlainExcerpt(row.content) }}</template>
+      </el-table-column>
       <el-table-column label="分类" width="140" show-overflow-tooltip>
         <template #default="{ row }">{{ row.categoryName || '-' }}</template>
       </el-table-column>

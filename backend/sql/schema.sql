@@ -24,7 +24,8 @@ DROP TABLE IF EXISTS `article`;
 CREATE TABLE `article` (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `title` varchar(255) NOT NULL,
-  `content` text,
+  -- Markdown 长文：TEXT 的 64KB 字节上限不够，升级为 MEDIUMTEXT
+  `content` mediumtext,
   `user_id` bigint DEFAULT NULL,
   `category_id` bigint DEFAULT NULL,
   `status` varchar(20) NOT NULL DEFAULT 'PUBLISHED',

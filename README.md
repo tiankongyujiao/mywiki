@@ -81,6 +81,22 @@ cd frontend && pnpm install && pnpm dev
 
 接口文档：后端启动后打开 http://localhost:8080/swagger-ui.html —— 自动扫描 Controller 生成的 OpenAPI 文档，右上角 **Authorize** 填入登录接口返回的 token 后可直接调试受保护接口。
 
+## 数据迁移
+
+`backend/sql/schema.sql` 是表结构的唯一真相，但它只用于**重建**（新库初始化 / e2e 重置），不会修改已有库。已有数据的环境升级时，手动执行一次：
+
+```bash
+# 本地开发库（mysql8 容器）
+docker exec -i -e MYSQL_PWD=123456 mysql8 mysql -uroot --default-character-set=utf8mb4 mywiki \
+  -e "ALTER TABLE article MODIFY content MEDIUMTEXT"
+
+# 线上 compose 环境（容器名 mywiki-mysql）
+docker exec -i -e MYSQL_PWD=mywiki_prod_2026 mywiki-mysql mysql -uroot --default-character-set=utf8mb4 mywiki \
+  -e "ALTER TABLE article MODIFY content MEDIUMTEXT"
+```
+
+Markdown 编辑器改造把 `article.content` 从 `TEXT` 升到 `MEDIUMTEXT`（10 万字上限）——`TEXT` 的 64KB 字节上限装不下长文。新建库直接用 `schema.sql` 即可，无需执行上面的 ALTER。
+
 ## 测试
 
 ```bash

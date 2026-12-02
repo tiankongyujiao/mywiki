@@ -16,7 +16,9 @@ public class ArticleCreateDTO {
     )
     private String title;
 
+    // 与 article.content 的 MEDIUMTEXT 容量匹配；前端同步显示字数并在提交前拦截
     @NotBlank(message = "内容不能为空")
+    @Size(max = 100000, message = "内容长度不能超过100000个字符")
     private String content;
 
     // 所属分类，可为空

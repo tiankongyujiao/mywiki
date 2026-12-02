@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { articleApi, type Article, type Comment } from '../../api'
 import { useAuthStore } from '@/stores/auth'
+import MarkdownViewer from '../../components/MarkdownViewer.vue'
 
 const authStore = useAuthStore()
 const route = useRoute()
@@ -151,10 +152,12 @@ onMounted(() => {
       <el-descriptions-item label="更新时间" :span="2">
         {{ formatTime(article?.updatedAt) }}
       </el-descriptions-item>
-      <el-descriptions-item label="内容" :span="2">
-        <div class="content">{{ article?.content }}</div>
-      </el-descriptions-item>
     </el-descriptions>
+
+    <!-- 正文独立成区：Markdown 的标题/表格/代码块放进 el-descriptions 单元格会挤坏版式 -->
+    <div class="article-body">
+      <MarkdownViewer :content="article?.content" />
+    </div>
   </el-card>
 
   <el-card shadow="never" class="comment-card">
@@ -222,9 +225,8 @@ onMounted(() => {
   font-size: 16px;
   font-weight: 600;
 }
-.content {
-  white-space: pre-wrap;
-  word-break: break-word;
+.article-body {
+  margin-top: 16px;
   line-height: 1.6;
 }
 .comment-card {

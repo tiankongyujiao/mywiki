@@ -11,3 +11,10 @@ export async function loginViaUI(page: Page) {
   await page.getByRole('button', { name: '登录' }).click()
   await expect(page).toHaveURL(/\/articles$/)
 }
+
+// Markdown 编辑器（CodeMirror）不是原生 textarea，不能用 fill；点击编辑区后逐字插入
+export async function fillMarkdown(page: Page, md: string) {
+  const input = page.locator('.article-editor .cm-content')
+  await input.click()
+  await page.keyboard.insertText(md)
+}
