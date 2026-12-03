@@ -126,10 +126,10 @@ cd frontend && pnpm exec playwright test
 ```bash
 # 本地构建 jar 并上传（服务器不跑 Maven，省内存）
 cd backend && ./mvnw package -DskipTests
-scp backend/target/backend-0.0.1-SNAPSHOT.jar root@<server>:/root/mywiki/backend/target/
+scp backend/target/backend-0.0.1-SNAPSHOT.jar root@<server>:/opt/mywiki/backend/target/
 
 # 服务器上：拉起全套（nginx + backend + mysql）
-cd mywiki && docker compose up -d --build
+cd /opt/mywiki && docker compose up -d --build
 ```
 
 - 公网仅暴露 80（nginx 入口）；后端 8080 与 MySQL 3306 只在 Docker 内网可达（最小暴露面）
