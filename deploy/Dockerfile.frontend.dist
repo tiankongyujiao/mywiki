@@ -1,0 +1,7 @@
+# 轻量前端镜像：直接打包本机构建好的 dist（不跑 Node 构建）
+# 用法（在仓库根目录）：
+#   docker buildx build --platform linux/amd64 -f deploy/Dockerfile.frontend.dist -t mywiki-frontend:latest --load .
+FROM nginx:alpine
+COPY frontend/dist /usr/share/nginx/html
+COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
+EXPOSE 80
