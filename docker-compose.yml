@@ -47,7 +47,7 @@ services:
   frontend:
     build:
       context: .
-      dockerfile: deploy/Dockerfile.frontend
+      dockerfile: deploy/Dockerfile.frontend.dist
     container_name: mywiki-frontend
     restart: always
     depends_on:
